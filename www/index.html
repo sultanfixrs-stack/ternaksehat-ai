@@ -1,0 +1,383 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TernakSehat AI - Dokter Hewan & Asisten Peternak Cerdas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #0f172a 100%);
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #064e3b 0%, #ecfdf5 28%, #f0fdf4 65%, #e2e8f0 100%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 135px;
+            overflow-x: hidden;
+        }
+        .category-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .category-card.active {
+            border-color: #10b981;
+            background: linear-gradient(145deg, #059669, #047857);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(5, 150, 105, 0.35);
+        }
+        .category-card.active .cat-label { color: #ffffff; }
+        .category-card.active .icon-box {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fde047;
+        }
+        .upload-zone-vibrant {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #ccfbf1 100%);
+            border: 2px dashed #059669;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <!-- Top App Bar -->
+    <header class="bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 text-white px-5 pt-5 pb-7 rounded-b-[2rem] shadow-xl sticky top-0 z-30">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-tr from-amber-400 to-yellow-300 text-emerald-950 rounded-2xl flex items-center justify-center text-xl shadow-lg">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight flex items-center gap-1.5">
+                        TernakSehat <span class="bg-amber-400 text-emerald-950 text-[11px] font-black px-1.5 py-0.5 rounded-md">AI</span>
+                    </h1>
+                    <p class="text-xs text-emerald-100">Dokter Hewan & Dosis Obat Pintar</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openProModal()" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md">
+                    <i class="fa-solid fa-bolt text-yellow-200"></i>
+                    <span id="quotaDisplay">2/2 Scan</span>
+                </button>
+                <button onclick="openSettingsModal()" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center border border-white/25">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TAB 1: DIAGNOSA -->
+    <main id="tab-diagnosa" class="px-4 pt-4 flex-1 space-y-4">
+        <div id="apiModeBanner" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-flask text-yellow-200 text-sm"></i>
+                <span><b>Mode Simulasi Demo</b> aktif.</span>
+            </div>
+            <button onclick="openSettingsModal()" class="bg-white text-orange-600 font-extrabold px-3 py-1.5 rounded-xl">Pasang API</button>
+        </div>
+
+        <!-- Step 1 -->
+        <section class="glass-card rounded-3xl p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-sm font-extrabold text-emerald-950 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center">1</span>
+                    Pilih Jenis Ternak
+                </h2>
+                <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">WAJIB</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" onclick="selectCategory('unggas', this)" class="category-card active rounded-2xl p-2.5 flex flex-col items-center gap-1.5">
+                    <div class="icon-box w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-kiwi-bird"></i></div>
+                    <span class="cat-label text-xs font-extrabold text-slate-700">Unggas</span>
+                </button>
+                <button type="button" onclick="selectCategory('burung', this)" class="category-card rounded-2xl p-2.5 flex flex-col items-center gap-1.5">
+                    <div class="icon-box w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-dove"></i></div>
+                    <span class="cat-label text-xs font-extrabold text-slate-700">Burung</span>
+                </button>
+                <button type="button" onclick="selectCategory('kambing', this)" class="category-card rounded-2xl p-2.5 flex flex-col items-center gap-1.5">
+                    <div class="icon-box w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg"><i class="fa-solid fa-paw"></i></div>
+                    <span class="cat-label text-xs font-extrabold text-slate-700">Kambing</span>
+                </button>
+                <button type="button" onclick="selectCategory('sapi', this)" class="category-card rounded-2xl p-2.5 flex flex-col items-center gap-1.5">
+                    <div class="icon-box w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg"><i class="fa-solid fa-cow"></i></div>
+                    <span class="cat-label text-xs font-extrabold text-slate-700">Sapi</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="glass-card rounded-3xl p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-sm font-extrabold text-emerald-950 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center">2</span>
+                    Foto Kondisi / Kotoran
+                </h2>
+                <button type="button" onclick="loadSamplePhoto()" class="text-[11px] font-extrabold text-white bg-teal-600 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1 text-amber-300"></i>Contoh Foto
+                </button>
+            </div>
+            <div class="upload-zone-vibrant rounded-2xl p-5 text-center">
+                <input type="file" id="imageInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
+                <div id="uploadPlaceholder" class="space-y-3">
+                    <div class="w-16 h-16 bg-emerald-600 text-white rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-lg">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <p class="text-sm font-extrabold text-emerald-950">Ambil Foto atau Pilih Galeri</p>
+                    <div class="flex gap-2.5 justify-center">
+                        <button type="button" onclick="triggerCamera()" class="bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-md"><i class="fa-solid fa-camera mr-1"></i>Kamera</button>
+                        <button type="button" onclick="triggerGallery()" class="bg-white text-emerald-900 border border-emerald-300 text-xs font-extrabold px-4 py-2.5 rounded-xl"><i class="fa-regular fa-image mr-1"></i>Galeri</button>
+                    </div>
+                </div>
+                <div id="previewContainer" class="hidden relative">
+                    <img id="imagePreview" src="" class="w-full h-52 object-cover rounded-xl shadow-md border-2 border-white">
+                    <button type="button" onclick="resetImage()" class="absolute top-2.5 right-2.5 bg-rose-600 text-white w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="glass-card rounded-3xl p-4">
+            <label class="flex items-center gap-2 text-sm font-extrabold text-emerald-950 mb-2">
+                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center">3</span>
+                Gejala Tambahan (Opsional)
+            </label>
+            <textarea id="symptomsInput" rows="2" placeholder="Contoh: Nafsu makan turun, kotoran berdarah, ngorok..." class="w-full rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500"></textarea>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="addSymptom('Nafsu makan hilang')" class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-xl">+ Nafsu makan hilang</button>
+                <button type="button" onclick="addSymptom('Kotoran berdarah/encer')" class="text-[11px] font-bold bg-rose-100 text-rose-900 px-2.5 py-1 rounded-xl">+ Kotoran berdarah</button>
+                <button type="button" onclick="addSymptom('Sesak / ngorok')" class="text-[11px] font-bold bg-sky-100 text-sky-900 px-2.5 py-1 rounded-xl">+ Sesak / ngorok</button>
+            </div>
+        </section>
+
+        <button type="button" id="analyzeBtn" onclick="startAnalysis()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold py-4 rounded-2xl shadow-xl flex items-center justify-center gap-2 text-sm">
+            <i class="fa-solid fa-microscope text-amber-300"></i> MULAI DIAGNOSA AI SEKARANG
+        </button>
+
+        <div id="loadingCard" class="hidden bg-emerald-900 text-white rounded-3xl p-6 text-center space-y-2">
+            <i class="fa-solid fa-dna fa-spin text-3xl text-amber-400"></i>
+            <h3 class="font-extrabold text-base">Menganalisis Kondisi Ternak...</h3>
+        </div>
+
+        <!-- Hasil Diagnosa -->
+        <div id="resultSection" class="hidden space-y-3">
+            <div class="bg-white border-2 border-emerald-500 rounded-3xl p-4 shadow-lg space-y-3">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span id="resCategoryBadge" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">UNGGAS</span>
+                        <h3 id="resDiseaseName" class="text-lg font-extrabold text-slate-900 mt-1">-</h3>
+                    </div>
+                    <span id="resSeverityBadge" class="text-xs font-extrabold bg-rose-600 text-white px-3 py-1 rounded-xl">-</span>
+                </div>
+                <p id="resSummary" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl"></p>
+                <div class="bg-sky-50 rounded-2xl p-3 border border-sky-200">
+                    <h4 class="text-xs font-extrabold text-sky-950 mb-1">Langkah Penanganan:</h4>
+                    <ul id="resStepsList" class="text-xs text-sky-900 list-disc pl-4 space-y-1"></ul>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200">
+                    <h4 class="text-xs font-extrabold text-emerald-950 mb-1">Rekomendasi Obat & Dosis:</h4>
+                    <p id="resMedication" class="text-xs text-emerald-900"></p>
+                </div>
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold bg-black/20 px-2 py-0.5 rounded">BELI OBAT TERKAIT</span>
+                        <p id="resProductTitle" class="text-xs font-extrabold mt-1">Obat Ternak</p>
+                    </div>
+                    <a id="resAffiliateLink" href="#" target="_blank" class="bg-white text-orange-600 text-xs font-extrabold px-3 py-2 rounded-xl shrink-0">Cek Shopee</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TAB 2: KALKULATOR -->
+    <main id="tab-kalkulator" class="hidden px-4 pt-4 flex-1 space-y-4">
+        <div class="glass-card rounded-3xl p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-emerald-950">Kalkulator Dosis Obat Air Minum</h2>
+            <div>
+                <label class="block text-xs font-bold mb-1">Populasi (Ekor)</label>
+                <input type="number" id="calcPopulasi" value="100" class="w-full rounded-xl border-2 border-emerald-200 px-3 py-2 text-sm font-bold">
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Bobot Rata-rata (Kg)</label>
+                <input type="number" id="calcBobot" value="1.5" step="0.1" class="w-full rounded-xl border-2 border-emerald-200 px-3 py-2 text-sm font-bold">
+            </div>
+            <div>
+                <label class="block text-xs font-bold mb-1">Dosis Kemasan (gram / Liter air)</label>
+                <input type="number" id="calcDosis" value="1" step="0.5" class="w-full rounded-xl border-2 border-emerald-200 px-3 py-2 text-sm font-bold">
+            </div>
+            <button onclick="calculateDosage()" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs">Hitung Takaran</button>
+            <div class="bg-emerald-800 text-white rounded-2xl p-4 space-y-1 text-xs">
+                <div class="flex justify-between"><span>Estimasi Air Minum:</span><b id="outAir">30.0 Liter</b></div>
+                <div class="flex justify-between text-amber-300 text-sm pt-1 border-t border-white/20"><span>Total Obat:</span><b id="outObat">30.0 gram/hari</b></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- TAB 3: RIWAYAT -->
+    <main id="tab-riwayat" class="hidden px-4 pt-4 flex-1 space-y-3">
+        <div class="flex justify-between items-center bg-emerald-800 text-white p-4 rounded-2xl">
+            <h2 class="text-sm font-extrabold">Riwayat Pemeriksaan</h2>
+            <button onclick="clearHistory()" class="text-xs bg-rose-500 px-3 py-1 rounded-lg font-bold">Hapus</button>
+        </div>
+        <div id="historyList" class="space-y-2.5"></div>
+    </main>
+
+    <!-- Banner AdMob -->
+    <div class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900 text-white px-3.5 py-2 z-20 flex items-center justify-between">
+        <div class="flex items-center gap-2 overflow-hidden">
+            <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded">IKLAN</span>
+            <p class="text-[11px] text-emerald-100 truncate">Vitamin & Obat Ternak Murah Berkualitas</p>
+        </div>
+        <button onclick="openProModal()" class="text-[10px] font-extrabold text-slate-950 bg-amber-400 px-2.5 py-1 rounded-lg">Hapus Iklan</button>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t h-[64px] flex items-center justify-around z-30">
+        <button onclick="switchTab('diagnosa', this)" class="nav-btn text-emerald-700 flex flex-col items-center text-[11px] font-extrabold"><i class="fa-solid fa-camera-retro text-base"></i><span>Diagnosa</span></button>
+        <button onclick="switchTab('kalkulator', this)" class="nav-btn text-slate-400 flex flex-col items-center text-[11px] font-bold"><i class="fa-solid fa-calculator text-base"></i><span>Kalkulator</span></button>
+        <button onclick="switchTab('riwayat', this)" class="nav-btn text-slate-400 flex flex-col items-center text-[11px] font-bold"><i class="fa-solid fa-clock-rotate-left text-base"></i><span>Riwayat</span></button>
+    </nav>
+
+    <!-- MODAL PRO (HARGA TERJANGKAU) -->
+    <div id="proModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[440px] rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Paket Hemat Juragan Ternak</h3>
+                <button onclick="closeModal('proModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <button onclick="watchRewardedAd()" class="w-full bg-slate-900 text-white p-3.5 rounded-2xl flex items-center justify-between text-left">
+                <div>
+                    <p class="text-xs font-extrabold">Tonton Iklan Singkat (Gratis)</p>
+                    <p class="text-[11px] text-slate-300">Tambah +2 Kuota Scan Instan</p>
+                </div>
+                <span class="text-xs font-extrabold bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg">+2 Scan</span>
+            </button>
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-700 text-white p-4 rounded-2xl space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-extrabold text-amber-300">PRO Bulanan Hemat</span>
+                    <span class="text-base font-extrabold">Rp 9.900<span class="text-[10px] font-normal">/bln</span></span>
+                </div>
+                <div class="flex justify-between items-center bg-white/10 px-3 py-2 rounded-xl text-xs">
+                    <span>Paket Tahunan (Hemat 33%)</span>
+                    <span class="font-extrabold text-amber-300">Rp 79.000/thn</span>
+                </div>
+                <ul class="text-[11px] text-emerald-50 space-y-1">
+                    <li><i class="fa-solid fa-check text-amber-300 mr-1"></i>Scan Penyakit AI Tanpa Batas & Bebas Iklan</li>
+                </ul>
+                <button onclick="upgradeToPro()" class="w-full bg-amber-400 text-emerald-950 font-extrabold py-2.5 rounded-xl text-xs">Aktifkan Simulasi PRO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SETTINGS -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[440px] rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-extrabold">Gemini Vision API Key</h3>
+                <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl border-2 border-emerald-200 px-3 py-2 text-xs">
+            <button onclick="saveApiKey()" class="w-full bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl text-xs">Simpan API Key</button>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 bg-emerald-950 text-amber-300 text-xs font-extrabold px-4 py-2 rounded-full z-50"></div>
+</div>
+
+<script>
+    let selectedCategory = 'unggas', currentImageBase64 = null, scanQuota = 2, isPro = false;
+    let geminiApiKey = localStorage.getItem('ternaksehat_api_key') || '';
+    let scanHistory = JSON.parse(localStorage.getItem('ternaksehat_history') || '[]');
+
+    const mockDatabase = {
+        unggas: { categoryLabel: 'UNGGAS', disease: 'Koksidiosis (Berak Darah)', severity: 'Tinggi', summary: 'Infeksi parasit protozoa Eimeria sp. pada usus ayam. Feses kemerahan, bulu kusam, nafsu makan turun.', steps: ['Karantina ayam sakit.', 'Ganti sekam lembap dengan yang kering.', 'Desinfeksi tempat minum.'], medication: 'Amprolium atau Sulfadimidine (1g / 2L air minum selama 3-5 hari) + Vitamin K.', productTitle: 'Obat Koksidiosis & Vitamin K Ayam', affiliateUrl: 'https://shopee.co.id/search?keyword=obat%20koksidiosis%20ayam' },
+        burung: { categoryLabel: 'BURUNG', disease: 'Snot (Coryza)', severity: 'Sedang', summary: 'Infeksi bakteri pada saluran pernapasan dan sinus mata burung. Mata berair dan bengkak.', steps: ['Jauhkan sangkar dari burung sehat.', 'Bersihkan mata dengan air hangat steril.'], medication: 'Antibiotik Doxycycline / Erythromycin pada air minum selama 5 hari.', productTitle: 'Obat Snot & Mata Bengkak Burung', affiliateUrl: 'https://shopee.co.id/search?keyword=obat%20snot%20burung' },
+        kambing: { categoryLabel: 'KAMBING', disease: 'Scabies (Gudik)', severity: 'Sedang', summary: 'Infeksi tungau Sarcoptes scabiei menyebabkan kerak tebal di telinga dan wajah serta bulu rontok.', steps: ['Isolasi kambing terinfeksi.', 'Mandikan dengan sabun belerang antiseptik.'], medication: 'Injeksi Ivermectin (1 ml / 50 kg bobot) + salep belerang.', productTitle: 'Salep Scabies & Gudik Kambing', affiliateUrl: 'https://shopee.co.id/search?keyword=obat%20scabies%20kambing' },
+        sapi: { categoryLabel: 'SAPI', disease: 'Indikasi Stomatitis / PMK', severity: 'Kritis', summary: 'Hipersalivasi (air liur berbusa) dan lepuh pada area mulut atau celah kuku.', steps: ['Kunci lalu lintas kandang.', 'Berikan pakan hijauan lunak dicacah.', 'Lapor Mantri Hewan setempat.'], medication: 'Antipiretik penurun panas, Vitamin B-Kompleks dosis tinggi, dan antiseptik mulut.', productTitle: 'Vitamin & Antiseptik Mulut Kuku Sapi', affiliateUrl: 'https://shopee.co.id/search?keyword=vitamin%20pmk%20sapi' }
+    };
+
+    window.onload = () => { renderHistory(); if(geminiApiKey) document.getElementById('geminiApiKeyInput').value = geminiApiKey; };
+    function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'), 2500); }
+    function selectCategory(c, el) { selectedCategory = c; document.querySelectorAll('.category-card').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
+    function triggerCamera() { const i = document.getElementById('imageInput'); i.setAttribute('capture','environment'); i.click(); }
+    function triggerGallery() { const i = document.getElementById('imageInput'); i.removeAttribute('capture'); i.click(); }
+    function handleImageUpload(e) {
+        const f = e.target.files[0]; if(!f) return;
+        const r = new FileReader();
+        r.onload = ev => { currentImageBase64 = ev.target.result; document.getElementById('imagePreview').src = currentImageBase64; document.getElementById('uploadPlaceholder').classList.add('hidden'); document.getElementById('previewContainer').classList.remove('hidden'); };
+        r.readAsDataURL(f);
+    }
+    function loadSamplePhoto() {
+        currentImageBase64 = 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#065f46"/><text x="200" y="130" fill="#fde047" font-family="sans-serif" font-weight="bold" text-anchor="middle">SAMPEL FOTO (${selectedCategory.toUpperCase()})</text></svg>`);
+        document.getElementById('imagePreview').src = currentImageBase64; document.getElementById('uploadPlaceholder').classList.add('hidden'); document.getElementById('previewContainer').classList.remove('hidden');
+    }
+    function resetImage() { currentImageBase64 = null; document.getElementById('uploadPlaceholder').classList.remove('hidden'); document.getElementById('previewContainer').classList.add('hidden'); }
+    function addSymptom(t) { const b = document.getElementById('symptomsInput'); b.value = b.value ? b.value + ', ' + t : t; }
+
+    async function startAnalysis() {
+        if(!currentImageBase64 && !document.getElementById('symptomsInput').value.trim()) { showToast('Unggah foto atau isi gejala dulu.'); return; }
+        if(!isPro && scanQuota <= 0) { openProModal(); return; }
+        document.getElementById('analyzeBtn').classList.add('hidden');
+        document.getElementById('loadingCard').classList.remove('hidden');
+        setTimeout(() => {
+            const d = mockDatabase[selectedCategory];
+            if(!isPro) { scanQuota--; document.getElementById('quotaDisplay').textContent = `${scanQuota}/2 Scan`; }
+            document.getElementById('resCategoryBadge').textContent = d.categoryLabel;
+            document.getElementById('resDiseaseName').textContent = d.disease;
+            document.getElementById('resSeverityBadge').textContent = d.severity;
+            document.getElementById('resSummary').textContent = d.summary;
+            document.getElementById('resMedication').textContent = d.medication;
+            document.getElementById('resProductTitle').textContent = d.productTitle;
+            document.getElementById('resAffiliateLink').href = d.affiliateUrl;
+            document.getElementById('resStepsList').innerHTML = d.steps.map(s=>`<li>${s}</li>`).join('');
+            scanHistory.unshift({ date: new Date().toLocaleDateString('id-ID'), category: d.categoryLabel, disease: d.disease });
+            localStorage.setItem('ternaksehat_history', JSON.stringify(scanHistory));
+            renderHistory();
+            document.getElementById('loadingCard').classList.add('hidden');
+            document.getElementById('analyzeBtn').classList.remove('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+        }, 1200);
+    }
+
+    function renderHistory() {
+        document.getElementById('historyList').innerHTML = scanHistory.length ? scanHistory.map(h=>`<div class="glass-card p-3 rounded-2xl flex justify-between items-center"><div><span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded">${h.category}</span><h4 class="text-xs font-extrabold mt-1">${h.disease}</h4></div><span class="text-[10px] text-slate-500">${h.date}</span></div>`).join('') : '<p class="text-xs text-center text-slate-500 py-8">Belum ada riwayat.</p>';
+    }
+    function clearHistory() { scanHistory = []; localStorage.removeItem('ternaksehat_history'); renderHistory(); }
+    function calculateDosage() {
+        const air = (parseFloat(document.getElementById('calcPopulasi').value)||0) * (parseFloat(document.getElementById('calcBobot').value)||0) * 0.2;
+        const obat = air * (parseFloat(document.getElementById('calcDosis').value)||0);
+        document.getElementById('outAir').textContent = `${air.toFixed(1)} Liter`;
+        document.getElementById('outObat').textContent = `${obat.toFixed(1)} gram/hari`;
+    }
+    function switchTab(t, btn) {
+        ['diagnosa','kalkulator','riwayat'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
+        document.getElementById('tab-'+t).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.replace('text-emerald-700','text-slate-400'));
+        btn.classList.replace('text-slate-400','text-emerald-700');
+    }
+    function openProModal() { document.getElementById('proModal').classList.remove('hidden'); }
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function watchRewardedAd() { closeModal('proModal'); scanQuota += 2; document.getElementById('quotaDisplay').textContent = `${scanQuota}/2 Scan`; showToast('+2 Kuota Scan ditambahkan!'); }
+    function upgradeToPro() { isPro = true; document.getElementById('quotaDisplay').textContent = 'PRO'; closeModal('proModal'); showToast('Mode PRO Aktif!'); }
+    function saveApiKey() { geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim(); localStorage.setItem('ternaksehat_api_key', geminiApiKey); closeModal('settingsModal'); showToast('API Key tersimpan!'); }
+</script>
+</body>
+</html>

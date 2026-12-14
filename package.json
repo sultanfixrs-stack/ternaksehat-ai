@@ -1,0 +1,16 @@
+﻿{
+  "name": "ternaksehat-ai",
+  "version": "1.0.0",
+  "description": "Dokter Hewan & Asisten Peternak Cerdas",
+  "main": "index.js",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

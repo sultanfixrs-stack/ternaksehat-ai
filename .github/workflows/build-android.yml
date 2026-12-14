@@ -1,0 +1,79 @@
+﻿name: Build Android AAB & APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Dependencies & Generate Android Project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Tambahkan Izin Kamera & Internet di AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" \/>/' $MANIFEST
+
+      - name: Generate Release Keystore (Jika Belum Ada)
+        run: |
+          keytool -genkey -v -keystore android/app/release.keystore -alias ternaksehat -keyalg RSA -keysize 2048 -validity 10000 -storepass ternak123 -keypass ternak123 -dname "CN=TernakSehat AI, OU=Dev, O=TernakSehat, L=Yogyakarta, S=DIY, C=ID"
+
+      - name: Konfigurasi Signing di build.gradle
+        run: |
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword "ternak123"
+                      keyAlias "ternaksehat"
+                      keyPassword "ternak123"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Release AAB & APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease
+
+      - name: Upload File AAB (Untuk Google Play Console)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TernakSehatAI-PlayStore-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload File APK (Untuk Instal Langsung di HP)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TernakSehatAI-Install-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
